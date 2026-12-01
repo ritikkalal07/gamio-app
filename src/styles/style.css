@@ -1,24 +1,20 @@
-/* --- Google Fonts & CSS Reset --- */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+/* --- CSS reset and icon styles --- */
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css');
-@import url('https://fonts.googleapis.com');
-@import url('https://fonts.gstatic.com');
 
 /*=============== CSS VARIABLES ===============*/
 :root {
     /* Colors */
-    --primary-color: #4ECDC4;
-    --secondary-color: #FFD166;
-    --accent-green: #06D6A0;
-    --accent-coral: #FF6B6B;
-    --text-color: #333;
-    --body-bg: #F7F7F7;
-    --container-bg: #FFFFFF;
-    --border-color: #e0e0e0;
+    --primary-color: var(--felt);
+    --secondary-color: var(--sun);
+    --accent-green: var(--ok);
+    --accent-coral: var(--orange);
+    --text-color: var(--ink);
+    --body-bg: var(--paper);
+    --container-bg: var(--card);
+    --border-color: var(--line-soft);
     
     /* Typography */
-    --body-font: 'Poppins', sans-serif;
+    --body-font: var(--font-body, system-ui, sans-serif);
     --h1-size: 2.5rem;
     --h2-size: 1.75rem;
     --h3-size: 1.25rem;
@@ -32,21 +28,21 @@
 }
 
 :root {
-    --background-color: #F7F7F7;
-    --text-color: #333;
-    --heading-color: #222;
-    --surface-color: #FFFFFF;
-    --border-color: #EAEAEA;
-    --shadow-color: rgba(0, 0, 0, 0.08);
-    --hero-gradient-start: #4edcc42e;
-    --hero-gradient-end: #ffd0662e;
+    --background-color: var(--paper);
+    --text-color: var(--ink);
+    --heading-color: var(--ink);
+    --surface-color: var(--card);
+    --border-color: var(--line-soft);
+    --shadow-color: rgba(23, 32, 27, 0.08);
+    --hero-gradient-start: color-mix(in srgb, var(--felt) 18%, transparent);
+    --hero-gradient-end: color-mix(in srgb, var(--sun) 18%, transparent);
 }
 /*=============== DARK THEME VARIABLES ===============*/
 [data-theme='dark'] {
-    --text-color: #f0f0f0;
-    --body-bg: #1a1a1a;
-    --container-bg: #2c2c2c;
-    --border-color: #444;
+    --text-color: var(--ink);
+    --body-bg: var(--paper);
+    --container-bg: var(--card);
+    --border-color: var(--line-soft);
 }
 
 /*=============== BASE STYLES ===============*/

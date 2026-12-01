@@ -245,9 +245,9 @@ function AddGame() {
             borderRadius: "8px",
             fontWeight: "600",
             fontSize: "1rem",
-            backgroundColor: "#4ECDC4",
-            color: "#fff",
-            border: "none",
+            backgroundColor: "var(--sun)",
+            color: "var(--ink)",
+            border: "var(--border)",
             cursor: "pointer",
             transition: "0.3s",
           }}

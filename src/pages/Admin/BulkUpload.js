@@ -86,8 +86,8 @@ function BulkUpload() {
                 marginBottom: "1.5rem",
                 transition: "border-color 0.3s ease",
               }}
-              onMouseOver={(e) => (e.target.style.borderColor = "#4ECDC4")}
-              onMouseOut={(e) => (e.target.style.borderColor = "#ccc")}
+              onMouseOver={(e) => (e.target.style.borderColor = "var(--felt)")}
+              onMouseOut={(e) => (e.target.style.borderColor = "var(--line-soft)")}
             />
 
             <button
@@ -95,8 +95,8 @@ function BulkUpload() {
               style={{
                 width: "100%",
                 padding: "0.75rem",
-                backgroundColor: "#4ECDC4",
-                color: "#fff",
+                backgroundColor: "var(--sun)",
+                color: "var(--ink)",
                 fontWeight: "600",
                 fontSize: "1rem",
                 border: "none",
@@ -104,8 +104,8 @@ function BulkUpload() {
                 cursor: "pointer",
                 transition: "0.3s",
               }}
-              onMouseOver={(e) => (e.target.style.backgroundColor = "#3bb0a8")}
-              onMouseOut={(e) => (e.target.style.backgroundColor = "#4ECDC4")}
+              onMouseOver={(e) => (e.target.style.backgroundColor = "#e8b532")}
+              onMouseOut={(e) => (e.target.style.backgroundColor = "var(--sun)")}
             >
               Upload File
             </button>

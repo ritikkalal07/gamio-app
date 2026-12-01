@@ -111,7 +111,7 @@ function AdminSlotsPage() {
         icon: "success",
         title: "Slots Generated Successfully!",
         text: `${createdCount} new slots created.`,
-        confirmButtonColor: "#4ECDC4",
+        confirmButtonColor: "#12684f",
       });
 
       // Immediately update UI:
@@ -141,7 +141,7 @@ function AdminSlotsPage() {
         icon: "error",
         title: "Failed",
         text: err.response?.data?.message || "Slot generation failed.",
-        confirmButtonColor: "#ef4444",
+        confirmButtonColor: "#c3352b",
       });
     } finally {
       setLoading(false);
@@ -155,10 +155,10 @@ function AdminSlotsPage() {
       text: "This slot will be permanently deleted.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#4ECDC4",
+      confirmButtonColor: "#c3352b",
+      cancelButtonColor: "#12684f",
       confirmButtonText: "Yes, delete it!",
-      background: "#f9fafb",
+      background: "#fffcf5",
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
@@ -168,7 +168,7 @@ function AdminSlotsPage() {
             icon: "success",
             title: "Deleted!",
             text: "The slot has been removed successfully.",
-            confirmButtonColor: "#4ECDC4",
+            confirmButtonColor: "#12684f",
           });
         } catch (err) {
           console.error("Delete error:", err);
@@ -333,7 +333,7 @@ function AdminSlotsPage() {
                   <td>{s.slotDurationMinutes || s.slotDuration || "—"} min</td>
                   <td>₹{s.price}</td>
                   <td>{s.location || "—"}</td>
-                  <td style={{ color: s.isBooked ? "#ef4444" : "#10b981", fontWeight: 600 }}>
+                  <td style={{ color: s.isBooked ? "#c3352b" : "#1d8a57", fontWeight: 600 }}>
                     {s.isBooked ? "Yes" : "No"}
                   </td>
 
@@ -343,7 +343,7 @@ function AdminSlotsPage() {
                       disabled={s.isBooked}
                       style={{
                         ...styles.deleteBtn,
-                        backgroundColor: s.isBooked ? "#9ca3af" : "#ef4444",
+                        backgroundColor: s.isBooked ? "#7b847e" : "#c3352b",
                         cursor: s.isBooked ? "not-allowed" : "pointer",
                       }}
                     >
@@ -366,8 +366,8 @@ const styles = {
     maxWidth: "1200px",
     margin: "0 auto",
     padding: "2rem",
-    fontFamily: "Poppins, sans-serif",
-    color: "#01030aff",
+    fontFamily: "var(--font-body)",
+    color: "var(--ink)",
   },
   header: {
     display: "flex",
@@ -377,21 +377,23 @@ const styles = {
   },
   title: { fontSize: "1.8rem", fontWeight: 600 },
   backBtn: {
-    backgroundColor: "#4ECDC4",
-    color: "#fff",
-    border: "none",
-    borderRadius: "8px",
+    backgroundColor: "var(--felt)",
+    color: "var(--card)",
+    border: "var(--border)",
+    borderRadius: "var(--r-sm)",
     padding: "10px 18px",
     cursor: "pointer",
+    boxShadow: "var(--shadow-sm)",
   },
   formCard: {
-    background: "#ffffff",
-    borderRadius: "12px",
+    background: "var(--card)",
+    border: "var(--border)",
+    borderRadius: "var(--r)",
     padding: "1.5rem 2rem",
-    boxShadow: "0 8px 20px rgba(0,0,0,0.08)",
+    boxShadow: "var(--shadow)",
     marginBottom: "2rem",
   },
-  sectionTitle: { fontSize: "1.3rem", color: "#000000ff", marginBottom: "1rem" },
+  sectionTitle: { fontSize: "1.3rem", color: "var(--ink)", marginBottom: "1rem" },
   row: {
     display: "flex",
     gap: "1.5rem",
@@ -401,27 +403,33 @@ const styles = {
   field: { flex: "1 1 30%", display: "flex", flexDirection: "column" },
   input: {
     padding: "12px 14px",
-    borderRadius: "8px",
-    border: "1px solid #93c5fd",
+    borderRadius: "var(--r-sm)",
+    border: "1.5px solid var(--line-soft)",
+    background: "var(--card)",
+    color: "var(--ink)",
+    fontFamily: "var(--font-body)",
     fontSize: "1rem",
     marginTop: "6px",
     outline: "none",
   },
   generateBtn: {
-    backgroundColor: "#4ECDC4",
-    color: "#fff",
+    backgroundColor: "var(--sun)",
+    color: "var(--ink)",
     padding: "12px 28px",
-    border: "none",
-    borderRadius: "8px",
+    border: "var(--border)",
+    borderRadius: "var(--r-sm)",
+    boxShadow: "var(--shadow-sm)",
+    fontFamily: "var(--font-body)",
     fontSize: "1rem",
     fontWeight: "600",
     cursor: "pointer",
   },
   tableCard: {
-    background: "#fff",
-    borderRadius: "12px",
+    background: "var(--card)",
+    border: "var(--border)",
+    borderRadius: "var(--r)",
     padding: "1.5rem",
-    boxShadow: "0 8px 20px rgba(0,0,0,0.08)",
+    boxShadow: "var(--shadow)",
   },
   table: {
     width: "100%",
@@ -430,19 +438,19 @@ const styles = {
     overflow: "hidden",
   },
   noSlots: {
-    color: "#f59e0b",
+    color: "var(--warn)",
     fontWeight: "500",
     textAlign: "center",
     padding: "1rem",
   },
   deleteBtn: {
     border: "none",
-    color: "white",
-    borderRadius: "6px",
+    color: "var(--card)",
+    borderRadius: "var(--r-sm)",
     padding: "6px 12px",
     fontSize: "0.9rem",
   },
-  loadingText: { textAlign: "center", color: "#6b7280" },
+  loadingText: { textAlign: "center", color: "var(--ink-3)" },
 };
 
 export default AdminSlotsPage;

@@ -204,7 +204,7 @@ function Register() {
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#4ECDC4",
+                    color: "var(--felt)",
                     cursor: "pointer",
                     textDecoration: "underline",
                   }}

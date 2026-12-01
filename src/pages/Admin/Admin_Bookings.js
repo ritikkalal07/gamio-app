@@ -122,7 +122,7 @@ function Admin_Bookings() {
         </div>
         <div style={styles.statCard}>
           <span style={styles.statLabel}>Total Revenue</span>
-          <span style={{...styles.statValue, color: '#4ECDC4'}}>₹{totalRevenue}</span>
+          <span style={{ ...styles.statValue, color: "var(--felt)" }}>₹{totalRevenue}</span>
         </div>
       </div>
 

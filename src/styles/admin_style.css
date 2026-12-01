@@ -1,18 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com');
-@import url('https://fonts.gstatic.com');
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css');
 
 /*=============== CSS VARIABLES ===============*/
 :root {
-    --primary-color: #4ECDC4;
-    --secondary-color: #2c3e50;
-    --bg-color: #f4f7fa;
-    --text-color: #34495e;
-    --light-text-color: #7f8c8d;
-    --white-color: #ffffff;
-    --border-color: #e0e4e8;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --primary-color: var(--felt);
+    --secondary-color: var(--felt-deep);
+    --bg-color: var(--paper);
+    --text-color: var(--ink);
+    --light-text-color: var(--ink-2);
+    --white-color: var(--card);
+    --border-color: var(--line-soft);
+    --shadow: var(--shadow-sm);
 }
 
 /*=============== BASE STYLES ===============*/
@@ -23,7 +20,7 @@
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-body, system-ui, sans-serif);
     background-color: var(--bg-color);
     color: var(--text-color);
 }
@@ -280,7 +277,7 @@ ul {
     padding: 0.75rem;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-body, system-ui, sans-serif);
 }
 
 .modal-footer {
@@ -317,7 +314,7 @@ ul {
 
 /* Global styles for the body */
 body {
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-body, system-ui, sans-serif);
   color: #333;
   background-color: #f7f7f7;
 }
