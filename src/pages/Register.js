@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import API from "../api/axios";
 
 function Register() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ function Register() {
     setMessage({ type: "", text: "" });
 
     try {
-      const res = await axios.post("http://localhost:5000/api/register", {
+      const res = await API.post("/register", {
         name: formData.fullname, 
         email: formData.email,
         password: formData.password,
@@ -53,7 +53,7 @@ function Register() {
     setMessage({ type: "", text: "" });
 
     try {
-      const res = await axios.post("http://localhost:5000/api/verify-otp", {
+      const res = await API.post("/verify-otp", {
         email: formData.email,
         otp,
       });
@@ -80,10 +80,7 @@ function Register() {
     setMessage({ type: "", text: "" });
 
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/resend-signup-otp",
-        { email: formData.email }
-      );
+      const res = await API.post("/resend-signup-otp", { email: formData.email });
       setMessage({ type: "success", text: res.data.message || "OTP resent!" });
     } catch (err) {
       setMessage({

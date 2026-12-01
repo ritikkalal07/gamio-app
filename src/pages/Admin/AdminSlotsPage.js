@@ -16,7 +16,7 @@ function AdminSlotsPage() {
   const [location, setLocation] = useState("Ahmedabad");
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(false);
-  const token = localStorage.getItem("token");
+  const [slotsError, setSlotsError] = useState("");
   const navigate = useNavigate();
 
   // Fetch games list once
@@ -57,25 +57,19 @@ function AdminSlotsPage() {
   // Fetch slots function (robust)
   const fetchSlots = async () => {
     setLoading(true);
+    setSlotsError("");
     try {
       // We rely on bookingService.adminGetSlots to accept either:
       // - a venueId path param (like /slots/admin/:venueId) OR
       // - if venueId is empty it should return all slots
       // Many server versions accept GET /api/slots/admin?venueId=... - if your bookingService uses that, it's fine.
-      const res = await bookingService.adminGetSlots(venueId, token);
+      const res = await bookingService.adminGetSlots(venueId);
       const serverSlots = res.data.slots || [];
       setSlots(serverSlots);
     } catch (err) {
       console.error("Error fetching slots:", err);
-
-      // fallback: try calling adminGetSlots with empty param (some clients require different shape)
-      try {
-        const res2 = await bookingService.adminGetSlots("", token);
-        setSlots(res2.data.slots || []);
-      } catch (fallbackErr) {
-        console.error("Fallback fetch also failed:", fallbackErr);
-        setSlots([]);
-      }
+      setSlots([]);
+      setSlotsError(err.response?.data?.message || "Could not load slots. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -108,7 +102,7 @@ function AdminSlotsPage() {
 
     try {
       setLoading(true);
-      const res = await bookingService.adminCreateSlots(payload, token);
+      const res = await bookingService.adminCreateSlots(payload);
 
       const createdCount = res.data.created ?? 0;
       const createdSlots = res.data.slots || [];
@@ -125,7 +119,7 @@ function AdminSlotsPage() {
       // If admin was viewing slots for selected venue, append created slots too.
       setSlots((prev) => {
         // Avoid duplicates: create map of existing key (date+startTime+venueId)
-        const key = (s) => `${String(s.venueId)}|${String(s.date)}|${s.startTime}`;
+        const key = (s) => `${String(s.venueId?._id || s.venueId)}|${String(s.date)}|${s.startTime}`;
         const existingKeys = new Set(prev.map(key));
         const merged = [...prev];
         for (const cs of createdSlots) {
@@ -168,7 +162,7 @@ function AdminSlotsPage() {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await bookingService.adminDeleteSlot(id, token);
+          await bookingService.adminDeleteSlot(id);
           setSlots((prev) => prev.filter((s) => s._id !== id));
           Swal.fire({
             icon: "success",
@@ -313,6 +307,8 @@ function AdminSlotsPage() {
 
         {loading ? (
           <p style={styles.loadingText}>Loading slots...</p>
+        ) : slotsError ? (
+          <p role="alert" style={styles.noSlots}>{slotsError}</p>
         ) : slots.length === 0 ? (
           <p style={styles.noSlots}>⚠️ No slots found.</p>
         ) : (

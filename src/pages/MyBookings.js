@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import API from "../api/axios";
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -12,16 +12,13 @@ function MyBookings() {
   useEffect(() => {
     const fetchBookings = async () => {
       try {
-        const token = localStorage.getItem("token");
-        if (!token) {
+        if (!localStorage.getItem("token")) {
           setError("Please login to view your bookings.");
           setLoading(false);
           return;
         }
 
-        const response = await axios.get("http://localhost:5000/api/bookings", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await API.get("/bookings");
 
         if (response.data.success) {
           setBookings(response.data.bookings);
@@ -60,10 +57,7 @@ function MyBookings() {
     if (!bookingId) return closeCancelPopup();
 
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.delete(`http://localhost:5000/api/bookings/${bookingId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await API.delete(`/bookings/${bookingId}`);
 
       if (res.data.success) {
         // Remove locally from state so UI updates instantly

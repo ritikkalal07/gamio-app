@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import API from "../../api/axios";
 
 function BulkUpload() {
   const [file, setFile] = useState(null);
@@ -14,7 +14,7 @@ function BulkUpload() {
     formData.append("file", file);
 
     try {
-      const res = await axios.post("http://localhost:5000/api/games/bulk-upload", formData, {
+      const res = await API.post("/games/bulk-upload", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setMessage(res.data.message);
@@ -46,7 +46,7 @@ function BulkUpload() {
             className="page__subtitle"
             style={{ color: "#666", fontSize: "1rem" }}
           >
-            Upload multiple games at once using a CSV or Excel file.
+            Upload venues with pricing, capacity, opening hours, slot length, and optional photos.
           </p>
         </div>
 
@@ -166,9 +166,14 @@ function BulkUpload() {
               }}
             >
 {`name,photo,description,place,price,players
-Cricket,https://example.com/cricket.jpg,Outdoor sport,Delhi,500,22
-Football,https://example.com/football.jpg,Outdoor sport,Mumbai,400,22`}
+TEST DATA - Box Cricket Arena,,Sample only,Ahmedabad,500,12,9,22,60`}
             </pre>
+            <p style={{ marginTop: "0.75rem" }}>
+              Columns: name, photo, description, place, price, players, openingHour,
+              closingHour, slotDuration (minutes). Download{" "}
+              <a href="/sample-games.csv" download>the complete sample CSV</a>.
+              The included rows are test data, not real venues.
+            </p>
           </div>
         </div>
       </section>

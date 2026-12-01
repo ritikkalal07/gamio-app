@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import API from "../api/axios";
 
 function Contact() {
   const [formData, setFormData] = useState({
@@ -16,7 +16,7 @@ function Contact() {
     e.preventDefault();
     try {
       // API call to backend
-      await axios.post("http://localhost:5000/api/contact", formData);
+      await API.post("/contact", formData);
       alert("Message sent successfully!");
       setFormData({ name: "", email: "", message: "" });
     } catch (error) {
@@ -86,7 +86,7 @@ function Contact() {
                     <div className="info__item"><i className="fas fa-envelope"></i><span>contact@gamio.com</span></div>
                     <div className="info__item"><i className="fas fa-phone"></i><span>+91 12345 67890</span></div>
                     <div className="map__container" style={{margintop:'2rem'}}>
-                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d117503.70428945415!2d72.4886674391604!3d23.02024345579973!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e848aba5bd449%3A0x4fcedd11614f6516!2sAhmedabad%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1694709459051!5m2!1sen!2sin" width="100%" height="300" style={{border:'0'}} allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                         <iframe title="Gamio location in Ahmedabad" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d117503.70428945415!2d72.4886674391604!3d23.02024345579973!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e848aba5bd449%3A0x4fcedd11614f6516!2sAhmedabad%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1694709459051!5m2!1sen!2sin" width="100%" height="300" style={{border:'0'}} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                 </div>
             </div>

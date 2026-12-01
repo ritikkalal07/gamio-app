@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../api/axios";
 
 function Users() {
   const [users, setUsers] = useState([]);
@@ -7,7 +7,6 @@ function Users() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    password: "",
     isVerified: false,
   });
   const [showConfirm, setShowConfirm] = useState(false);
@@ -15,7 +14,7 @@ function Users() {
 
   const fetchUsers = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/users");
+      const res = await API.get("/users");
       setUsers(res.data);
     } catch (err) {
       console.error("Error fetching users:", err);
@@ -36,20 +35,19 @@ function Users() {
     setFormData({
       name: user.name,
       email: user.email,
-      password: user.password,
       isVerified: user.isVerified,
     });
   };
 
   const cancelEdit = () => {
     setEditingUserId(null);
-    setFormData({ name: "", email: "", password: "", isVerified: false });
+    setFormData({ name: "", email: "", isVerified: false });
   };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.put(`http://localhost:5000/api/users/${editingUserId}`, formData);
+      const res = await API.put(`/users/${editingUserId}`, formData);
       setUsers(users.map((u) => (u._id === editingUserId ? res.data : u)));
       cancelEdit();
       alert("User updated successfully!");
@@ -66,7 +64,7 @@ function Users() {
 
   const handleDelete = async () => {
     try {
-      await axios.delete(`http://localhost:5000/api/users/${deleteUserId}`);
+      await API.delete(`/users/${deleteUserId}`);
       setUsers(users.filter((u) => u._id !== deleteUserId));
       setShowConfirm(false);
       setDeleteUserId(null);
@@ -115,17 +113,6 @@ function Users() {
                 />
               </div>
               <div className="form-group">
-                <label>Password</label>
-                <input
-                  type="text"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="form-input"
-                  required
-                />
-              </div>
-              <div className="form-group">
                 <label>
                   <input
                     type="checkbox"
@@ -158,7 +145,6 @@ function Users() {
               <tr>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Password</th>
                 <th>Verified</th>
                 <th>Actions</th>
               </tr>
@@ -168,7 +154,6 @@ function Users() {
                 <tr key={user._id}>
                   <td>{user.name}</td>
                   <td>{user.email}</td>
-                  <td>{user.password}</td>
                   <td>{user.isVerified ? "Yes" : "No"}</td>
                   <td className="action-btns">
                     <button className="action-btn edit" onClick={() => startEdit(user)}>

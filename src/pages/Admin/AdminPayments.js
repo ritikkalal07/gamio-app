@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../api/axios";
 import * as XLSX from "xlsx";
 import { useNavigate } from "react-router-dom";
 
@@ -13,15 +13,11 @@ function AdminPayments() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
-
   //  1. FETCH DATA 
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const res = await axios.get("http://localhost:5000/api/bookings/all", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const res = await API.get("/bookings/all");
       setPayments(res.data.bookings || []);
     } catch (err) {
       console.error("Error fetching data:", err);
@@ -32,7 +28,7 @@ function AdminPayments() {
 
   useEffect(() => {
     fetchPayments();
-  }, [token]);
+  }, []);
 
   //  2. FILTER LOGIC 
   useEffect(() => {
@@ -83,11 +79,7 @@ function AdminPayments() {
     if (!window.confirm("⚠️ Confirm Refund? This action cannot be undone.")) return;
 
     try {
-      await axios.post(
-        "http://localhost:5000/api/payments/refund",
-        { bookingId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await API.post("/payments/refund", { bookingId });
 
       // Update Local State
       setPayments((prev) =>
@@ -105,8 +97,8 @@ function AdminPayments() {
 
   //  5. STATS CALCULATION 
   const totalRevenue = payments
-    .filter(p => p.paymentStatus === "Paid" || p.status === "Confirmed")
-    .reduce((acc, curr) => acc + (curr.price || 0), 0);
+    .filter((payment) => payment.paymentStatus === "Paid")
+    .reduce((acc, payment) => acc + (payment.amountPaid || payment.price || 0), 0);
   
   const totalRefunded = payments
     .filter(p => p.paymentStatus === "Refunded")

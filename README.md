@@ -30,7 +30,7 @@ The project is built using the **MERN stack (MongoDB, Express, React, Node.js)**
 
 * Add, update, and delete venues
 * Manage time slots and pricing
-* Bulk upload venues or slots using **CSV/XLSX files**
+* Bulk upload game/venue records using **CSV/XLSX files**
 * View and manage all bookings
 * User-friendly admin dashboard
 
@@ -82,9 +82,9 @@ This separation ensures scalability, maintainability, and cleaner code.
 
 ### Deployment
 
-* Frontend hosted on **Vercel**
-* Backend currently runs locally (deployment planned on Render/Heroku)
-* MongoDB Atlas for database
+* Frontend deployment on **Vercel**
+* API deployment on **Render**
+* MongoDB Atlas for the production database
 
 ---
 
@@ -96,67 +96,57 @@ This separation ensures scalability, maintainability, and cleaner code.
 4. Booking details are sent to Express backend
 5. Backend validates and stores booking in MongoDB
 6. PayPal payment is initiated and verified
-7. Booking status is updated to “Paid”
+7. Payment is marked “Paid” and the booking is confirmed
 8. Backend generates a **PDF ticket**
-9. User downloads the ticket instantly
+9. Backend emails the user a PDF ticket
 
 ---
 
 
-## ⚙ Environment Variables
+## Local setup
 
-Create a `.env` file inside the backend directory and add:
-
-```
-MONGO_URI=your_mongodb_connection_string
-PORT=5000
-PAYPAL_CLIENT_ID=your_paypal_client_id
-PAYPAL_SECRET=your_paypal_secret
-```
-
----
-
-## ▶ How to Run the Project Locally
-
-### Backend
-
-```bash
-cd backend
-npm install
-npm run dev
-```
+Use Node.js 18 for the backend. Keep real credentials in ignored `.env` files or hosting
+provider environment settings; never commit them.
 
 ### Frontend
 
-```bash
-cd frontend
-npm install
-npm start
-```
+1. Copy `.env.example` to `.env`.
+2. Set `REACT_APP_API_URL` to the backend URL (locally, `http://localhost:5000`).
+3. Set `REACT_APP_PAYPAL_CLIENT_ID` to a PayPal Sandbox client ID for local testing.
+4. Run `npm ci`, then `npm start`.
 
----
+### Backend
 
-## 🚧 Deployment Status
+1. In the backend repository, copy `.env.example` to `.env`.
+2. Set MongoDB Atlas/local MongoDB, a unique `JWT_SECRET`, SMTP settings, and PayPal
+   Sandbox server credentials (`PAYPAL_CLIENT_ID` and `PAYPAL_SECRET`).
+3. Run `npm ci`, then `npm start`.
 
-* ✅ Frontend is successfully deployed on **Vercel**
-* ⚠ Backend works locally but faces limitations on Vercel due to:
+## Deployment
 
-  * Serverless function restrictions
-  * File upload handling
-  * PDF generation
-  * PayPal verification requiring a persistent server
+1. Deploy the backend repository on Render using its `render.yaml` blueprint. Add the
+   required environment values in Render; set `FRONTEND_URL` to the Vercel site origin.
+2. Deploy this frontend repository on Vercel. Set `REACT_APP_API_URL` to the Render
+   service URL and `REACT_APP_PAYPAL_CLIENT_ID` to the matching PayPal client ID.
+3. For live payments, configure the PayPal live client ID and secret on Vercel/Render
+   and set backend `PAYPAL_API_BASE_URL` to `https://api-m.paypal.com`. Redeploy both
+   services after changing environment values.
+4. Verify `/health`, user login, venue availability, sandbox booking/payment, and ticket
+   email before switching to live payment credentials.
 
-The backend will be deployed on **Render or Heroku** for full functionality in the next phase.
+Vercel and Render deploy from connected Git branches. Changes remain local until they
+are committed and pushed; no deployment or push is performed by this integration work.
+
+The Arena-inspired interface includes adapted MIT-licensed components; see
+[`LICENSE-Arena`](./LICENSE-Arena) for the required attribution and license terms.
 
 ---
 
 ## 🔮 Future Enhancements
 
-* Email ticket delivery
-* Role-based authentication using JWT
-* Real-time slot availability
-* Improved admin analytics
-* Cloud storage for file uploads
+* Live slot availability refresh
+* Admin audit logs
+* Cloud storage for venue images
 
 ---
 

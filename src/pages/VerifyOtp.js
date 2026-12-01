@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
+import API from "../api/axios";
 
 function VerifyOtp() {
   const [otp, setOtp] = useState("");
@@ -13,7 +13,7 @@ function VerifyOtp() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post("http://localhost:5000/api/verify-otp", {
+      const res = await API.post("/verify-otp", {
         email,
         otp,
       });

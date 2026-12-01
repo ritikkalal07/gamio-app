@@ -4,6 +4,7 @@ import badminton from "../image/badminton.png";
 import pool from "../image/pool.png";
 import cricket from "../image/cricket.png";
 import tennis from "../image/tennis.png";
+import API from "../api/axios";
 // import venue1 from "../image/venue1.png";
 // import venue2 from "../image/venue2.png";
 // import venue3 from "../image/venue3.png";
@@ -13,9 +14,8 @@ function Home() {
   const [games, setGames] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/games")
-      .then((res) => res.json())
-      .then((data) => {
+    API.get("/games")
+      .then(({ data }) => {
         if (data.success && Array.isArray(data.games)) setGames(data.games);
         else setGames([]);
       })

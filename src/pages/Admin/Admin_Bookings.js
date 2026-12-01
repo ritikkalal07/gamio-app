@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../api/axios";
 import { useNavigate } from "react-router-dom";
 
 function Admin_Bookings() {
@@ -12,15 +12,11 @@ function Admin_Bookings() {
   const [statusFilter, setStatusFilter] = useState("All");
 
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
-
   //  1. FETCH BOOKINGS 
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      const res = await axios.get("http://localhost:5000/api/bookings/all", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const res = await API.get("/bookings/all");
       setBookings(res.data.bookings || []);
       setFilteredBookings(res.data.bookings || []);
     } catch (err) {
@@ -33,7 +29,7 @@ function Admin_Bookings() {
 
   useEffect(() => {
     fetchBookings();
-  }, [token]);
+  }, []);
 
   //  2. HANDLE SEARCH & FILTER 
   useEffect(() => {
@@ -65,11 +61,7 @@ function Admin_Bookings() {
 
     try {
      
-      await axios.put(
-        `http://localhost:5000/api/bookings/${id}/cancel`, 
-        { status: "Cancelled" },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await API.put(`/bookings/${id}/cancel`);
       
       // Update UI locally
       const updated = bookings.map((b) => 
@@ -89,9 +81,7 @@ function Admin_Bookings() {
     if (!window.confirm("⚠️ This will PERMANENTLY delete the record. Continue?")) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/bookings/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await API.delete(`/bookings/admin/${id}`);
       // Remove from UI
       const remaining = bookings.filter((b) => b._id !== id);
       setBookings(remaining);
@@ -102,7 +92,7 @@ function Admin_Bookings() {
 
   //  STATS CALCULATION 
   const totalRevenue = bookings.reduce((acc, curr) => {
-     return curr.status !== "Cancelled" ? acc + (curr.price || 0) : acc;
+     return curr.paymentStatus === "Paid" ? acc + (curr.amountPaid || curr.price || 0) : acc;
   }, 0);
   const activeBookings = bookings.filter(b => b.status === "Confirmed").length;
 

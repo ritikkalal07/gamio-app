@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../api/axios";
 
 function Admin_Feedback() {
   const [messages, setMessages] = useState([]);
 
   const fetchMessages = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/contact");
+      const res = await API.get("/contact");
       setMessages(res.data);
     } catch (err) {
       console.error("Error fetching messages:", err);

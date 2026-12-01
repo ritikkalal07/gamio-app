@@ -1,13 +1,11 @@
-// src/pages/bookingService.js
-import axios from 'axios';
-const API_URL = 'http://localhost:5000/api';
+import API from "../api/axios";
 
 // Public / user endpoints
-const getVenues = () => axios.get(`${API_URL}/games`);
+const getVenues = () => API.get("/games");
 
 // fetch slots for a venue and date (frontend)
 const getSlots = async (venueId, date, location = 'Ahmedabad') => {
-  const res = await axios.get(`${API_URL}/slots/${venueId}`, {
+  const res = await API.get(`/slots/${venueId}`, {
     params: { date, location },
   });
   return res.data.slots || [];
@@ -19,28 +17,17 @@ const getSlots = async (venueId, date, location = 'Ahmedabad') => {
 // ----------------- Admin endpoints (Option B) -----------------
 
 // Create slots (admin)
-const adminCreateSlots = (payload, token) =>
-  axios.post(`${API_URL}/slots/admin`, payload, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token ? `Bearer ${token}` : "",
-    },
-  });
+const adminCreateSlots = (payload) => API.post("/slots/admin", payload);
 
 // Get slots for a venue (admin)
-const adminGetSlots = (venueId, token) =>
-  axios.get(`${API_URL}/slots/admin/${venueId}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+const adminGetSlots = (venueId) =>
+  API.get(venueId ? `/slots/admin/${venueId}` : "/slots/admin");
 
 // Delete a slot (admin)
-const adminDeleteSlot = (slotId, token) =>
-  axios.delete(`${API_URL}/slots/admin/${slotId}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+const adminDeleteSlot = (slotId) => API.delete(`/slots/admin/${slotId}`);
 
 // Export all
-export default {
+const bookingService = {
   getVenues,
   getSlots,
   adminCreateSlots,
@@ -48,3 +35,5 @@ export default {
   adminDeleteSlot,
   // add other functions you already had below...
 };
+
+export default bookingService;

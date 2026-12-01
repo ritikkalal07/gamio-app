@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../../api/axios";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -38,8 +38,6 @@ function Admin_DashBoard() {
   const [revenueData, setRevenueData] = useState({ labels: [], datasets: [] });
   const [sportData, setSportData] = useState({ labels: [], datasets: [] });
 
-  const token = localStorage.getItem("token");
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -47,9 +45,9 @@ function Admin_DashBoard() {
 
         // 1. Fetch All Data in Parallel
         const [usersRes, gamesRes, bookingsRes] = await Promise.all([
-          axios.get("http://localhost:5000/api/users", { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get("http://localhost:5000/api/games"), // Public endpoint usually
-          axios.get("http://localhost:5000/api/bookings/all", { headers: { Authorization: `Bearer ${token}` } }),
+          API.get("/users"),
+          API.get("/games"),
+          API.get("/bookings/all"),
         ]);
 
         const users = usersRes.data || [];
@@ -57,14 +55,15 @@ function Admin_DashBoard() {
         const bookings = bookingsRes.data.bookings || [];
 
         // 2. Calculate KPI Stats
-        const activeBookings = bookings.filter((b) => b.status !== "Cancelled");
-        const totalRev = activeBookings.reduce((acc, curr) => acc + (curr.price || 0), 0);
-
+        const activeBookings = bookings.filter((booking) => booking.paymentStatus === "Paid");
         setStats({
           users: users.length,
           venues: venues.length,
           bookings: bookings.length, 
-          revenue: totalRev,
+          revenue: activeBookings.reduce(
+            (acc, booking) => acc + (booking.amountPaid || booking.price || 0),
+            0
+          ),
         });
 
         // 3. Process Data for REVENUE CHART (Line Chart)
@@ -124,7 +123,7 @@ function Admin_DashBoard() {
     };
 
     fetchData();
-  }, [token]);
+  }, []);
 
   return (
     <main style={styles.mainContent}>

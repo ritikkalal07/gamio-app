@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import API from "../../api/axios";
 
 function AddGame() {
   const navigate = useNavigate();
@@ -59,24 +60,11 @@ function AddGame() {
         base64data = await toBase64(formData.photo);
       }
 
-      const res = await fetch(
-        gameToEdit
-          ? `http://localhost:5000/api/games/${gameToEdit._id}`
-          : "http://localhost:5000/api/games",
-        {
-          method: gameToEdit ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...formData, photo: base64data }),
-        }
-      );
-
-      if (res.ok) {
-        alert(gameToEdit ? "Game updated successfully!" : "Game added successfully!");
-        navigate("/admin/gameslist");
-      } else {
-        const errorData = await res.json();
-        alert("Failed to save game: " + (errorData.message || "Unknown error"));
-      }
+      const payload = { ...formData, photo: base64data };
+      if (gameToEdit) await API.put(`/games/${gameToEdit._id}`, payload);
+      else await API.post("/games", payload);
+      alert(gameToEdit ? "Game updated successfully!" : "Game added successfully!");
+      navigate("/admin/gameslist");
     } catch (err) {
       console.error(err);
       alert("Error saving game: " + err.message);

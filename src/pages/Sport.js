@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from 'react-router-dom';
+import API from "../api/axios";
 
 function Sport() {
   const [games, setGames] = useState([]);
@@ -11,9 +12,8 @@ function Sport() {
 
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/games")
-      .then((res) => res.json())
-      .then((data) => {
+    API.get("/games")
+      .then(({ data }) => {
         if (data.success && Array.isArray(data.games)) setGames(data.games);
         else setGames([]);
       })

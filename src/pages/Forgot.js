@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import API from "../api/axios";
 
 function ForgotPassword() {
   const [step, setStep] = useState("request"); // "request" → send OTP, "verify" → verify OTP
@@ -17,7 +17,7 @@ function ForgotPassword() {
     setMessage({ type: "", text: "" });
 
     try {
-      const res = await axios.post("http://localhost:5000/api/forgot-password", { email });
+      const res = await API.post("/forgot-password", { email });
       setMessage({ type: "success", text: res.data.message || "OTP sent to your email" });
       setStep("verify");
     } catch (err) {
@@ -34,7 +34,7 @@ function ForgotPassword() {
     setMessage({ type: "", text: "" });
 
     try {
-      const res = await axios.post("http://localhost:5000/api/verify-forgot-otp", { email, otp });
+      const res = await API.post("/verify-forgot-otp", { email, otp });
       const { token } = res.data;
       setMessage({ type: "success", text: "OTP verified! Redirecting..." });
 

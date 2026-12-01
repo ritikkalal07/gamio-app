@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import API from "../api/axios";
 
 function BookingForm() {
   const { id, time, price } = useParams();
@@ -15,7 +15,6 @@ function BookingForm() {
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,35 +27,30 @@ function BookingForm() {
     if (!token) return setMessage("Please login to continue.");
 
     const bookingData = {
-      username: formData.username,
-      email: formData.email,
-      venue: id,
-      date: new Date().toISOString().split("T")[0],
+      venueId: id,
+      date: new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().split("T")[0],
       time,
-      location: "Ahmedabad",
       people: Number(formData.people),
-      price: Number(price),
     };
 
     try {
       setLoading(true);
-      const response = await axios.post(
-        "http://localhost:5000/api/bookings/book",
-        bookingData,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+      const { data } = await API.post("/bookings/book", bookingData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!data.success || !data.booking) throw new Error(data.message || "Failed to reserve slot.");
+      navigate("/pay", {
+        state: {
+          bookingData: {
+            _id: data.booking._id,
+            venueId: id,
+            date: data.booking.date,
+            time: data.booking.time,
+            people: data.booking.people,
+            price: data.booking.price,
           },
-        }
-      );
-
-      if (response.data.success) {
-        setConfirmed(true);
-        setMessage("Booking successful!");
-      } else {
-        setMessage(response.data.message || "Failed to book slot.");
-      }
+        },
+      });
     } catch (err) {
       console.error(err);
       setMessage(err.response?.data?.message || "Booking failed.");
@@ -64,16 +58,6 @@ function BookingForm() {
       setLoading(false);
     }
   };
-
-  if (confirmed) {
-    return (
-      <div style={{ textAlign: "center", padding: "2rem" }}>
-        <h2>🎉 Booking Confirmed!</h2>
-        <p>Your slot at {time} has been successfully booked.</p>
-        <button onClick={() => navigate("/my-bookings")}>View My Bookings</button>
-      </div>
-    );
-  }
 
   return (
     <div style={{ maxWidth: "400px", margin: "2rem auto", padding: "1rem", border: "1px solid #ddd", borderRadius: "8px" }}>
