@@ -51,7 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // We obtain the current theme that the interface has by validating the data-theme attribute
     const getCurrentTheme = () => document.documentElement.getAttribute('data-theme');
-    const getCurrentIcon = () => themeButton.classList.contains(iconTheme) ? 'fa-moon' : 'fa-sun';
 
     // We validate if the user previously chose a topic
     if (selectedTheme) {
