@@ -21,6 +21,7 @@ export default function Footer() {
           <h4>Help</h4>
           <Link to="/contact">Contact us</Link>
           <Link to="/login">Sign in</Link>
+          <Link to="/admin">Admin console</Link>
         </div>
       </div>
       <div className="wrap site-footer__base">

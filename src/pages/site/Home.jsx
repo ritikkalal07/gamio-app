@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ActivityIcon, Glyph } from '../../components/ActivityIcon.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
+import { ErrorNote } from '../../components/PageLoader.jsx';
 import Reveal from '../../components/Reveal.jsx';
 import VenueCard from '../../components/VenueCard.jsx';
 import GameShowcase from '../../components/showcase/GameShowcase.jsx';
@@ -10,8 +12,9 @@ import { usePageTitle } from '../../hooks/usePageTitle.js';
 import { dayLabel, money } from '../../lib/format.js';
 
 function NextFreeBoard() {
-  const { data, loading } = useApi('/highlights');
+  const { data, loading, error, reload } = useApi('/highlights');
   const { data: meta } = useApi('/meta');
+  const slots = data?.nextOpen ?? [];
   const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
 
   return (
@@ -31,7 +34,9 @@ function NextFreeBoard() {
               <span />
             </div>
           ))
-        : data?.nextOpen.map((slot, i) => (
+        : error ? (
+            <ErrorNote error={error} onRetry={reload} />
+          ) : slots.length ? slots.map((slot, i) => (
             <Link
               key={slot.resourceId}
               to={`/book/${slot.resourceId}?date=${slot.date}&start=${slot.start}`}
@@ -51,8 +56,16 @@ function NextFreeBoard() {
                 {slot.start}
               </span>
             </Link>
-          ))}
-      <div className="board__foot">{meta?.cities?.join(' · ') || 'Slots available today'} · tap a row to book.</div>
+          )) : (
+            <div className="board__empty" role="status">No available slots listed right now.</div>
+          )}
+      {!error && (
+        <div className="board__foot">
+          {slots.length
+            ? `${meta?.cities?.join(' · ') || 'Slots available today'} · tap a row to book.`
+            : 'Availability appears here when venues publish open slots.'}
+        </div>
+      )}
     </aside>
   );
 }
@@ -101,8 +114,8 @@ const CONSOLE_ROLES = [
 
 export default function Home() {
   usePageTitle(null);
-  const { data: activities } = useApi('/activities');
-  const { data: venues } = useApi('/venues');
+  const { data: activities, error: activitiesError, reload: reloadActivities } = useApi('/activities');
+  const { data: venues, error: venuesError, reload: reloadVenues } = useApi('/venues');
 
   return (
     <>
@@ -147,33 +160,40 @@ export default function Home() {
               Browse activities and venues currently listed on Gamio.
             </p>
           </SectionHead>
-          <div className="bento">
-            {activities?.map((a, i) => (
-              <Reveal
-                key={a.id}
-                delay={(i % 4) * 70}
-                className={`bento__cell ${i === 0 ? 'bento__cell--hero' : ''} ${i === activities.length - 1 ? 'bento__cell--wide' : ''}`}
-              >
-                <Link to={`/play?activity=${a.slug}`} className="bento__tile" style={{ '--tile': a.color }}>
-                  <span className="bento__art" aria-hidden="true">
-                    <ActivityIcon name={a.icon} />
-                  </span>
-                  <span className="bento__top">
-                    <span className="bento__count">{String(i + 1).padStart(2, '0')}</span>
-                    <ArrowUpRight className="bento__arrow" />
-                  </span>
-                  <span className="bento__body">
-                    <h3>{a.name}</h3>
-                    <p>{a.blurb}</p>
-                    <span className="bento__meta">
-                      {a.resourceCount ? `from ${money(a.fromPrice)}` : 'coming soon'} · {a.venueCount}{' '}
-                      {a.venueCount === 1 ? 'hall' : 'halls'}
+          <ErrorNote error={activitiesError} onRetry={reloadActivities} />
+          {activities?.length ? (
+            <div className="bento">
+              {activities.map((a, i) => (
+                <Reveal
+                  key={a.id}
+                  delay={(i % 4) * 70}
+                  className={`bento__cell ${i === 0 ? 'bento__cell--hero' : ''} ${i === activities.length - 1 ? 'bento__cell--wide' : ''}`}
+                >
+                  <Link to={`/play?activity=${a.slug}`} className="bento__tile" style={{ '--tile': a.color }}>
+                    <span className="bento__art" aria-hidden="true">
+                      <ActivityIcon name={a.icon} />
                     </span>
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+                    <span className="bento__top">
+                      <span className="bento__count">{String(i + 1).padStart(2, '0')}</span>
+                      <ArrowUpRight className="bento__arrow" />
+                    </span>
+                    <span className="bento__body">
+                      <h3>{a.name}</h3>
+                      <p>{a.blurb}</p>
+                      <span className="bento__meta">
+                        {a.resourceCount ? `from ${money(a.fromPrice)}` : 'coming soon'} · {a.venueCount}{' '}
+                        {a.venueCount === 1 ? 'hall' : 'halls'}
+                      </span>
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          ) : activities && (
+            <EmptyState title="No games listed yet">
+              Game listings will appear here once they are added.
+            </EmptyState>
+          )}
         </div>
       </section>
 
@@ -200,13 +220,20 @@ export default function Home() {
               All venues <ArrowUpRight />
             </Link>
           </SectionHead>
-          <div className="venue-grid venue-grid--pairs">
-            {venues?.map((v, i) => (
-              <Reveal key={v.id} delay={(i % 2) * 120}>
-                <VenueCard venue={v} />
-              </Reveal>
-            ))}
-          </div>
+          <ErrorNote error={venuesError} onRetry={reloadVenues} />
+          {venues?.length ? (
+            <div className="venue-grid venue-grid--pairs">
+              {venues.map((v, i) => (
+                <Reveal key={v.id} delay={(i % 2) * 120}>
+                  <VenueCard venue={v} />
+                </Reveal>
+              ))}
+            </div>
+          ) : venues && (
+            <EmptyState title="No venues listed yet">
+              Venue listings will appear here once they are added.
+            </EmptyState>
+          )}
         </div>
       </section>
 

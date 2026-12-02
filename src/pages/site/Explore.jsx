@@ -34,7 +34,11 @@ export default function Explore({ mode = 'play' }) {
   return (
     <>
       <PageBand
-        eyebrow={mode === 'play' ? 'What are we playing?' : 'Four halls, one calendar'}
+        eyebrow={mode === 'play'
+          ? 'What are we playing?'
+          : venues.data
+            ? `${venues.data.length} ${venues.data.length === 1 ? 'venue' : 'venues'} found`
+            : 'Browse venues'}
         title={current ? current.name : mode === 'play' ? 'Pick a game' : 'Find a hall'}
         icon={current?.icon ?? (mode === 'play' ? 'console' : 'carrom')}
         color={current ? `color-mix(in srgb, ${current.color} 70%, #0b1410)` : undefined}
@@ -102,8 +106,13 @@ export default function Explore({ mode = 'play' }) {
           ))}
         </div>
       ) : (
-        <EmptyState icon={<SearchX />} title="No hall matches that">
-          Try another city or clear the search. New halls are added as they open.
+        <EmptyState
+          icon={<SearchX />}
+          title={activity || city || q ? 'No hall matches that' : 'No venues listed yet'}
+        >
+          {activity || city || q
+            ? 'Try another city or clear the search. New halls are added as they open.'
+            : 'Venue listings will appear here once they are added.'}
         </EmptyState>
       )}
       </div>

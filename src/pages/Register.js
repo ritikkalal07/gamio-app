@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import API from "../api/axios";
+import AuthArt from "../components/AuthArt";
 
 function Register() {
   const navigate = useNavigate();
@@ -16,12 +18,10 @@ function Register() {
   const [message, setMessage] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
 
-  // handle input change
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.id]: e.target.value });
   };
 
-  // handle registration
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -46,7 +46,6 @@ function Register() {
     }
   };
 
-  // handle OTP verification
   const handleOtpVerify = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -74,7 +73,6 @@ function Register() {
     }
   };
 
-  // resend OTP
   const handleResendOtp = async () => {
     setLoading(true);
     setMessage({ type: "", text: "" });
@@ -93,150 +91,123 @@ function Register() {
   };
 
   return (
-    <main className="auth__page">
-      <div className="auth__image-section">
-        <img
-          src="https://placehold.co/800x1000/FFD166/333333?text=Join"
-          alt="Sports Group"
-        />
-      </div>
-
-      <div className="auth__container">
-        <div className="auth__form">
-          <a
-            href="/"
-            className="nav__logo"
-            style={{ display: "block", textAlign: "center", marginBottom: "2rem" }}
-          >
-            Gamio.
-          </a>
-
+    <section className="auth" aria-label={step === "register" ? "Create an account" : "Verify your email"}>
+      <AuthArt quote="One account. Every table in town." cite="— and one wallet to pay for all of it" />
+      <div className="auth__form">
+        <div className="auth__panel">
           {step === "register" ? (
             <>
-              <h1 className="auth__title">Join Gamio Today!</h1>
-              <p className="auth__subtitle">
-                Create an account to start booking sports venues.
+              <span className="eyebrow">Takes a minute</span>
+              <h1 style={{ marginTop: 8 }}>Create your account</h1>
+              <p className="muted" style={{ marginTop: 8 }}>
+                Register to browse venues and book games.
               </p>
 
-              <form onSubmit={handleRegister}>
-                <div className="form__group">
-                  <label htmlFor="fullname">Full Name</label>
+              <form className="stack" style={{ marginTop: 26 }} onSubmit={handleRegister}>
+                <label className="field">
+                  <span className="field__label">Your name</span>
                   <input
+                    className="input"
                     type="text"
                     id="fullname"
-                    className="form__input"
-                    placeholder="John Doe"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Your full name"
                     value={formData.fullname}
                     onChange={handleChange}
                     required
                   />
-                </div>
-                <div className="form__group">
-                  <label htmlFor="email">Email Address</label>
+                </label>
+                <label className="field">
+                  <span className="field__label">Email</span>
                   <input
+                    className="input"
                     type="email"
                     id="email"
-                    className="form__input"
+                    name="email"
+                    autoComplete="email"
                     placeholder="you@example.com"
                     value={formData.email}
                     onChange={handleChange}
                     required
                   />
-                </div>
-                <div className="form__group">
-                  <label htmlFor="password">Password</label>
+                </label>
+                <label className="field">
+                  <span className="field__label">Password</span>
                   <input
+                    className="input"
                     type="password"
                     id="password"
-                    className="form__input"
-                    placeholder="••••••••"
+                    name="password"
+                    autoComplete="new-password"
+                    placeholder="Choose a password"
                     value={formData.password}
                     onChange={handleChange}
                     required
                   />
-                </div>
-                <div className="form__group">
-                  <button
-                    type="submit"
-                    className="btn btn--primary"
-                    style={{ width: "100%" }}
-                    disabled={loading}
-                  >
-                    {loading ? "Please wait..." : "Create Account"}
-                  </button>
-                </div>
+                </label>
+                <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={loading}>
+                  {loading ? "Sending verification..." : "Create account"} <ArrowRight />
+                </button>
               </form>
             </>
           ) : (
             <>
-              <h1 className="auth__title">Verify OTP</h1>
-              <p className="auth__subtitle">Check your email for the OTP</p>
+              <span className="eyebrow">One last step</span>
+              <h1 style={{ marginTop: 8 }}>Verify your email</h1>
+              <p className="muted" style={{ marginTop: 8 }}>
+                Enter the verification code sent to {formData.email}.
+              </p>
 
-              <form onSubmit={handleOtpVerify}>
-                <div className="form__group">
-                  <label htmlFor="otp">Enter OTP</label>
+              <form className="stack" style={{ marginTop: 26 }} onSubmit={handleOtpVerify}>
+                <label className="field">
+                  <span className="field__label">Verification code</span>
                   <input
                     type="text"
                     id="otp"
-                    className="form__input"
-                    placeholder="123456"
+                    name="otp"
+                    className="input"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="Enter the code"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     required
                   />
-                </div>
-                <div className="form__group">
-                  <button
-                    type="submit"
-                    className="btn btn--primary"
-                    style={{ width: "100%" }}
-                    disabled={loading}
-                  >
-                    {loading ? "Verifying..." : "Verify OTP"}
-                  </button>
-                </div>
+                </label>
+                <button className="btn btn--primary btn--lg btn--block" type="submit" disabled={loading}>
+                  {loading ? "Verifying..." : "Verify email"} <ArrowRight />
+                </button>
               </form>
 
-              <p style={{ textAlign: "center", marginTop: "1rem" }}>
-                Didn’t receive OTP?{" "}
+              <p className="muted" style={{ marginTop: 18 }}>
+                Didn&apos;t receive a code?{" "}
                 <button
+                  type="button"
                   onClick={handleResendOtp}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--felt)",
-                    cursor: "pointer",
-                    textDecoration: "underline",
-                  }}
+                  className="auth__text-button"
                   disabled={loading}
                 >
-                  Resend
+                  Resend code
                 </button>
               </p>
             </>
           )}
 
           {message.text && (
-            <p
-              style={{
-                textAlign: "center",
-                marginTop: "1rem",
-                color: message.type === "success" ? "green" : "red",
-                fontWeight: "bold",
-              }}
-            >
+            <div className={`notice ${message.type === "success" ? "notice--ok" : "notice--bad"}`} role="status" style={{ marginTop: 18 }}>
               {message.text}
-            </p>
+            </div>
           )}
 
           {step === "register" && (
-            <p style={{ textAlign: "center" }}>
-              Already have an account? <a href="/Login">Login</a>
+            <p className="muted" style={{ marginTop: 20 }}>
+              Already have an account? <Link to="/login">Sign in</Link>
             </p>
           )}
         </div>
       </div>
-    </main>
+    </section>
   );
 }
 

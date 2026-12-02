@@ -463,7 +463,7 @@ img {
 .auth__container {
     padding: 3rem;
 }
-.auth__form {
+.auth__page .auth__form {
     width: 100%;
     max-width: 400px;
     margin: 0 auto;

@@ -5,23 +5,36 @@ function BulkUpload() {
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState([]);
+  const [messageType, setMessageType] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!file) return alert("Please select a file!");
+    if (!file) {
+      setMessageType("error");
+      setMessage("Choose a CSV or Excel file before uploading.");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("file", file);
+    setLoading(true);
+    setMessage("");
+    setErrors([]);
 
     try {
       const res = await API.post("/games/bulk-upload", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setMessage(res.data.message);
+      setMessageType("success");
+      setMessage(res.data.message || "Upload completed.");
       setErrors(res.data.errors || []);
     } catch (err) {
+      setMessageType("error");
       setMessage(err.response?.data?.message || "Upload failed");
       setErrors(err.response?.data?.errors || []);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -75,8 +88,12 @@ function BulkUpload() {
 
             <input
               type="file"
-              accept=".csv, .xlsx"
-              onChange={(e) => setFile(e.target.files[0])}
+              accept=".csv,.xlsx,.xls"
+              onChange={(e) => {
+                setFile(e.target.files?.[0] || null);
+                setMessage("");
+                setErrors([]);
+              }}
               style={{
                 width: "100%",
                 padding: "1rem",
@@ -86,12 +103,11 @@ function BulkUpload() {
                 marginBottom: "1.5rem",
                 transition: "border-color 0.3s ease",
               }}
-              onMouseOver={(e) => (e.target.style.borderColor = "var(--felt)")}
-              onMouseOut={(e) => (e.target.style.borderColor = "var(--line-soft)")}
             />
 
             <button
               type="submit"
+              disabled={loading}
               style={{
                 width: "100%",
                 padding: "0.75rem",
@@ -101,22 +117,22 @@ function BulkUpload() {
                 fontSize: "1rem",
                 border: "none",
                 borderRadius: "8px",
-                cursor: "pointer",
+                cursor: loading ? "wait" : "pointer",
+                opacity: loading ? 0.7 : 1,
                 transition: "0.3s",
               }}
-              onMouseOver={(e) => (e.target.style.backgroundColor = "#e8b532")}
-              onMouseOut={(e) => (e.target.style.backgroundColor = "var(--sun)")}
             >
-              Upload File
+              {loading ? "Uploading..." : "Upload file"}
             </button>
           </form>
 
           {message && (
             <p
+              role={messageType === "error" ? "alert" : "status"}
               style={{
                 marginTop: "1.5rem",
                 fontWeight: "500",
-                color: message.includes("success") ? "#28a745" : "#d9534f",
+                color: messageType === "success" ? "#1d8a57" : "#c3352b",
               }}
             >
               {message}
@@ -155,24 +171,18 @@ function BulkUpload() {
               textAlign: "left",
             }}
           >
-            <h4 style={{ marginBottom: "0.5rem" }}>📄 Sample File Format:</h4>
-            <pre
-              style={{
-                backgroundColor: "#fff",
-                padding: "0.8rem",
-                borderRadius: "8px",
-                border: "1px solid #ddd",
-                overflowX: "auto",
-              }}
-            >
-{`name,photo,description,place,price,players
-TEST DATA - Box Cricket Arena,,Sample only,Ahmedabad,500,12,9,22,60`}
-            </pre>
+            <h4 style={{ marginBottom: "0.5rem" }}>📄 Prepare your CSV or spreadsheet</h4>
+            <p>
+              Download the blank template and add one real venue per row. Required: name, place,
+              price, players. Optional: photo URL, description, openingHour, closingHour, and
+              slotDuration (minutes). Hours use 24-hour values; defaults are 9, 22, and 60 minutes.
+            </p>
             <p style={{ marginTop: "0.75rem" }}>
-              Columns: name, photo, description, place, price, players, openingHour,
-              closingHour, slotDuration (minutes). Download{" "}
-              <a href="/sample-games.csv" download>the complete sample CSV</a>.
-              The included rows are test data, not real venues.
+              <a href="/games-upload-template.csv" download>Download the games upload template</a>
+            </p>
+            <p style={{ marginTop: "0.75rem" }}>
+              Upload imports venue/game records only. Generate booking slots separately from
+              <strong> Manage slots</strong> after importing. The server accepts CSV/XLS/XLSX up to 10 MB.
             </p>
           </div>
         </div>
