@@ -37,9 +37,12 @@ function Register() {
       setMessage({ type: "success", text: res.data.message || "OTP sent!" });
       setStep("otp");
     } catch (err) {
+      if (err.response?.data?.accountPendingVerification) {
+        setStep("otp");
+      }
       setMessage({
         type: "error",
-        text: err.response?.data?.message || "Registration failed",
+        text: err.response?.data?.message || "Couldn't reach the registration service. Check your connection and try again.",
       });
     } finally {
       setLoading(false);
@@ -66,7 +69,7 @@ function Register() {
     } catch (err) {
       setMessage({
         type: "error",
-        text: err.response?.data?.message || "OTP verification failed",
+        text: err.response?.data?.message || "Couldn't verify the code. Check your connection and try again.",
       });
     } finally {
       setLoading(false);
@@ -83,7 +86,7 @@ function Register() {
     } catch (err) {
       setMessage({
         type: "error",
-        text: err.response?.data?.message || "Failed to resend OTP",
+        text: err.response?.data?.message || "Couldn't resend the code. Check your connection and try again.",
       });
     } finally {
       setLoading(false);
@@ -141,6 +144,7 @@ function Register() {
                     name="password"
                     autoComplete="new-password"
                     placeholder="Choose a password"
+                    minLength={8}
                     value={formData.password}
                     onChange={handleChange}
                     required
@@ -195,7 +199,11 @@ function Register() {
           )}
 
           {message.text && (
-            <div className={`notice ${message.type === "success" ? "notice--ok" : "notice--bad"}`} role="status" style={{ marginTop: 18 }}>
+            <div
+              className={`notice ${message.type === "success" ? "notice--ok" : "notice--bad"}`}
+              role={message.type === "success" ? "status" : "alert"}
+              style={{ marginTop: 18 }}
+            >
               {message.text}
             </div>
           )}
