@@ -11,6 +11,11 @@ function localDateValue(date = new Date()) {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
 }
 
+function requestedSlotTime(search) {
+  const params = new URLSearchParams(search);
+  return params.get("time") || params.get("start");
+}
+
 export default function BookSlot() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,6 +52,18 @@ export default function BookSlot() {
           throw new Error(data.message || "Availability response was invalid.");
         }
         setSlots(data.slots);
+        const params = new URLSearchParams(location.search);
+        const preferredTime = requestedSlotTime(location.search);
+        const requestedDate = params.get("date");
+        if (
+          localStorage.getItem("token")
+          && preferredTime
+          && (!requestedDate || requestedDate === selectedDate)
+        ) {
+          setActiveSlot(data.slots.find(
+            (slot) => slot.startTime === preferredTime && !slot.isBooked
+          ) || null);
+        }
       } catch (error) {
         if (error.name === "CanceledError" || error.name === "AbortError") return;
         console.error("Slot availability error:", error);
@@ -58,11 +75,24 @@ export default function BookSlot() {
     }
     fetchSlots();
     return () => controller.abort();
-  }, [id, selectedDate]);
+  }, [id, location.search, selectedDate]);
+
+  const redirectToLogin = (slot) => {
+    if (!slot) {
+      navigate("/login");
+      return;
+    }
+    const params = new URLSearchParams(location.search);
+    params.set("date", selectedDate);
+    params.set("start", slot.startTime);
+    navigate("/login", {
+      state: { from: { pathname: `${location.pathname}?${params.toString()}` } },
+    });
+  };
 
   const selectSlot = (slot) => {
     if (!localStorage.getItem("token")) {
-      navigate("/login");
+      redirectToLogin(slot);
       return;
     }
     setActiveSlot(slot);
@@ -82,7 +112,7 @@ export default function BookSlot() {
     }
     const token = localStorage.getItem("token");
     if (!token) {
-      navigate("/login");
+      redirectToLogin(activeSlot);
       return;
     }
     setSubmitting(true);

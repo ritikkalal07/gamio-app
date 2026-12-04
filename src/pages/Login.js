@@ -11,7 +11,12 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const requestedPath = location.state?.from?.pathname;
+  const requestedLocation = location.state?.from;
+  const requestedPath = typeof requestedLocation === "string"
+    ? requestedLocation
+    : requestedLocation?.pathname
+      ? `${requestedLocation.pathname}${requestedLocation.search || ""}${requestedLocation.hash || ""}`
+      : null;
   const requestedAdminPath = requestedPath?.startsWith("/admin") ? requestedPath : null;
 
   const handleLogin = async (e) => {
@@ -43,7 +48,7 @@ function Login() {
         localStorage.setItem("email", user.email || "");
 
         setMessage({ type: "success", text: "Login successful!" });
-        navigate(requestedAdminPath || (user.user_type === "admin" ? "/admin" : "/"), { replace: true });
+        navigate(requestedAdminPath || requestedPath || (user.user_type === "admin" ? "/admin" : "/"), { replace: true });
       } else {
         setMessage({ type: "error", text: "Invalid response from server. Please try again." });
       }
