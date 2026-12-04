@@ -31,8 +31,6 @@ export default function BookSlot() {
   const [message, setMessage] = useState("");
   const [activeSlot, setActiveSlot] = useState(null);
   const [formData, setFormData] = useState({
-    username: localStorage.getItem("username") || "",
-    email: localStorage.getItem("email") || "",
     people: 1,
   });
 
@@ -127,7 +125,7 @@ export default function BookSlot() {
       if (!data.success || !data.booking) {
         throw new Error(data.message || "Booking could not be created.");
       }
-      navigate("/pay", {
+      navigate(`/pay?bookingId=${encodeURIComponent(data.booking._id)}`, {
         state: {
           bookingData: {
             _id: data.booking._id,
@@ -138,6 +136,8 @@ export default function BookSlot() {
             time: data.booking.time,
             people: data.booking.people,
             price: data.booking.price,
+            status: data.booking.status,
+            paymentStatus: data.booking.paymentStatus,
           },
         },
       });
@@ -145,7 +145,8 @@ export default function BookSlot() {
       console.error("Booking request error:", error);
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
-        navigate("/login");
+        localStorage.removeItem("loggedIn");
+        redirectToLogin(activeSlot);
         return;
       }
       setMessage(error.response?.data?.message || error.message || "Could not complete the booking.");
@@ -213,12 +214,9 @@ export default function BookSlot() {
             {activeSlot ? (
               <form onSubmit={submitBooking}>
                 <div className="field">
-                  <label className="field__label" htmlFor="booking-name">Full name</label>
-                  <input className="input" id="booking-name" name="username" autoComplete="name" value={formData.username} onChange={handleChange} required />
-                </div>
-                <div className="field">
-                  <label className="field__label" htmlFor="booking-email">Email</label>
-                  <input className="input" id="booking-email" name="email" type="email" autoComplete="email" value={formData.email} onChange={handleChange} required />
+                  <span className="field__label">Booking account</span>
+                  <strong>{localStorage.getItem("username") || "Signed-in player"}</strong>
+                  {localStorage.getItem("email") && <span className="muted">{localStorage.getItem("email")}</span>}
                 </div>
                 <div className="field">
                   <label className="field__label" htmlFor="booking-people"><Users size={15} /> Number of players</label>

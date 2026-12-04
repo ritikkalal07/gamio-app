@@ -133,7 +133,18 @@ export default function Dashboard({ initialTab = "upcoming" }) {
                     <div className="booking__actions">
                       <span className={`pill ${booking.status === "Cancelled" ? "pill--bad" : "pill--ok"}`}>{booking.status}</span>
                       {activeTab === "upcoming" ? (
-                        <button className="btn btn--ghost" type="button" onClick={() => cancelBooking(booking)}>Cancel booking</button>
+                        <>
+                          {booking.status === "Pending" && booking.paymentStatus !== "Paid" && (
+                            <Link className="btn btn--accent" to={`/pay?bookingId=${encodeURIComponent(booking._id)}`}>
+                              Complete payment
+                            </Link>
+                          )}
+                          {booking.paymentStatus !== "Paid" && (
+                            <button className="btn btn--ghost" type="button" onClick={() => cancelBooking(booking)}>
+                              Cancel booking
+                            </button>
+                          )}
+                        </>
                       ) : (
                         <Link className="btn btn--ghost" to={venueId ? `/venues/${venueId}` : "/play"}>Book again</Link>
                       )}
