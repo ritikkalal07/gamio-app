@@ -126,7 +126,7 @@ function Admin_DashBoard() {
   }, []);
 
   return (
-    <main style={styles.mainContent}>
+    <main className="admin-dashboard" style={styles.mainContent}>
       <header style={styles.header}>
         <h1 style={styles.pageTitle}>📊 Admin Dashboard</h1>
         <div style={styles.welcomeBadge}>Welcome, Admin</div>
@@ -135,7 +135,7 @@ function Admin_DashBoard() {
       {/*  STATS CARDS SECTION  */}
       <section style={styles.statsGrid}>
         <div style={styles.card}>
-          <div style={{ ...styles.iconBox, background: "#d1fae5", color: "#065f46" }}>
+          <div style={{ ...styles.iconBox, background: "var(--felt-soft)", color: "var(--felt)" }}>
             <i className="fas fa-dollar-sign"></i>
           </div>
           <div>
@@ -147,7 +147,7 @@ function Admin_DashBoard() {
         </div>
 
         <div style={styles.card}>
-          <div style={{ ...styles.iconBox, background: "#dbeafe", color: "#1e40af" }}>
+          <div style={{ ...styles.iconBox, background: "var(--chalk-soft)", color: "var(--chalk)" }}>
             <i className="fas fa-calendar-check"></i>
           </div>
           <div>
@@ -157,7 +157,7 @@ function Admin_DashBoard() {
         </div>
 
         <div style={styles.card}>
-          <div style={{ ...styles.iconBox, background: "#fef3c7", color: "#92400e" }}>
+          <div style={{ ...styles.iconBox, background: "var(--sun-soft)", color: "var(--warn)" }}>
             <i className="fas fa-map-marker-alt"></i>
           </div>
           <div>
@@ -167,7 +167,7 @@ function Admin_DashBoard() {
         </div>
 
         <div style={styles.card}>
-          <div style={{ ...styles.iconBox, background: "#f3f4f6", color: "#374151" }}>
+          <div style={{ ...styles.iconBox, background: "var(--paper-2)", color: "var(--ink-2)" }}>
             <i className="fas fa-users"></i>
           </div>
           <div>
@@ -226,10 +226,10 @@ function Admin_DashBoard() {
 
 const styles = {
   mainContent: {
-    padding: "2rem",
-    backgroundColor: "#f8f9fa",
+    padding: 0,
+    backgroundColor: "var(--paper)",
     minHeight: "100vh",
-    fontFamily: "'Segoe UI', sans-serif",
+    fontFamily: "var(--font-body)",
   },
   header: {
     display: "flex",
@@ -239,13 +239,13 @@ const styles = {
   },
   pageTitle: {
     fontSize: "1.8rem",
-    color: "#1f2937",
+    color: "var(--ink)",
     fontWeight: "700",
   },
   welcomeBadge: {
     padding: "8px 16px",
-    backgroundColor: "#1f2937",
-    color: "#fff",
+    backgroundColor: "var(--ink)",
+    color: "var(--paper)",
     borderRadius: "20px",
     fontSize: "0.9rem",
     fontWeight: "500",
@@ -254,19 +254,19 @@ const styles = {
   // Stats Grid
   statsGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
     gap: "1.5rem",
     marginBottom: "2rem",
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "var(--card)",
     padding: "1.5rem",
     borderRadius: "16px",
-    boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)",
+    boxShadow: "var(--shadow-sm)",
     display: "flex",
     alignItems: "center",
     gap: "1rem",
-    border: "1px solid #f3f4f6",
+    border: "1px solid var(--line-soft)",
   },
   iconBox: {
     width: "50px",
@@ -280,28 +280,28 @@ const styles = {
   cardLabel: {
     margin: 0,
     fontSize: "0.9rem",
-    color: "#6b7280",
+    color: "var(--ink-2)",
     fontWeight: "500",
   },
   cardValue: {
     margin: "5px 0 0 0",
     fontSize: "1.5rem",
     fontWeight: "700",
-    color: "#111827",
+    color: "var(--ink)",
   },
 
   // Charts Grid
   chartsGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 400px), 1fr))",
     gap: "1.5rem",
   },
   chartCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "var(--card)",
     padding: "1.5rem",
     borderRadius: "16px",
-    boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)",
-    border: "1px solid #f3f4f6",
+    boxShadow: "var(--shadow-sm)",
+    border: "1px solid var(--line-soft)",
     height: "400px", // Fixed height for container
     display: "flex",
     flexDirection: "column",
@@ -309,7 +309,7 @@ const styles = {
   chartTitle: {
     margin: "0 0 1.5rem 0",
     fontSize: "1.1rem",
-    color: "#374151",
+    color: "var(--ink-2)",
     fontWeight: "600",
   },
   chartContainer: {
@@ -319,7 +319,7 @@ const styles = {
   },
   noDataText: {
     textAlign: "center",
-    color: "#9ca3af",
+    color: "var(--ink-3)",
     marginTop: "20%",
   },
 };

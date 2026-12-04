@@ -234,7 +234,7 @@
   background: var(--paper);
 }
 
-.admin-content > :not(.console-page) {
+.admin-content > :not(.console-page):not(.console-bar) {
   width: 100%;
   max-width: 1400px;
   margin-inline: auto;
@@ -307,26 +307,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 20px;
-}
-
-@media (max-width: 980px) {
-  .console {
-    grid-template-columns: 1fr;
-  }
-
-  .console-side {
-    position: relative;
-    height: auto;
-  }
-
-  .console-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .console-nav__label {
-    width: 100%;
-  }
 }
 
 @media (max-width: 760px) {

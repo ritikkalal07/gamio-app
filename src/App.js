@@ -10,6 +10,8 @@ import './styles/arena/home.css';
 import './styles/arena/console.css';
 import './styles/arena-theme.css';
 import './utils/script.js';
+import { Menu } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/inter-tight';
 import '@fontsource/anton';
@@ -17,7 +19,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import React from "react";
-import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { Routes, Route, Outlet, Navigate, Link, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -64,10 +66,54 @@ function UserLayout() {
 }
 
 function AdminLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  const pageName = {
+    admin: 'Overview',
+    dashboard: 'Overview',
+    venues: 'Venues',
+    gameslist: 'Games',
+    bookings: 'Bookings',
+    users: 'People',
+    addgame: 'Add game',
+    bulkupload: 'Bulk upload',
+    adminfeedback: 'Feedback',
+    adminslotspage: 'Manage slots',
+    payments: 'Payments',
+  }[pathParts[pathParts.length - 1]] || 'Overview';
+
   return (
     <div className="console">
-      <SideBar />
+      <SideBar isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      {menuOpen && (
+        <button
+          type="button"
+          className="console-scrim"
+          aria-label="Close admin navigation"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
       <div className="console-main admin-content">
+        <header className="console-bar">
+          <button
+            type="button"
+            className="console-bar__burger"
+            aria-label="Open admin navigation"
+            aria-controls="admin-navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu />
+          </button>
+          <span className="console-bar__crumb">{pageName.replace(/-/g, ' ')}</span>
+          <Link className="btn btn--sm btn--ghost console-bar__site-link" to="/">View player site</Link>
+        </header>
         <Outlet />
       </div>
     </div>

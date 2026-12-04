@@ -116,10 +116,42 @@ export default function Home() {
   usePageTitle(null);
   const { data: activities, error: activitiesError, reload: reloadActivities } = useApi('/activities');
   const { data: venues, error: venuesError, reload: reloadVenues } = useApi('/venues');
+  const isSignedIn = Boolean(localStorage.getItem('token'));
+  const firstName = localStorage.getItem('username')?.trim().split(/\s+/)[0];
+  const preferredActivity = activities?.find(
+    (activity) => activity.slug === localStorage.getItem('gamio:preferredActivity')
+  );
 
   return (
     <>
       <VideoHero />
+
+      {isSignedIn && (
+        <section className="welcome-strip">
+          <div className="wrap welcome-strip__inner">
+            <div className="welcome-strip__greeting">
+              <span className="welcome-strip__avatar" aria-hidden="true">
+                {(firstName || 'P').slice(0, 1).toUpperCase()}
+              </span>
+              <div>
+                <span className="eyebrow">Your Gamio home</span>
+                <h2>Welcome back{firstName ? `, ${firstName}` : ''}.</h2>
+                <p>{preferredActivity ? `Ready for ${preferredActivity.name}? Pick a venue and time.` : 'Pick a game or browse venues to plan your next session.'}</p>
+              </div>
+            </div>
+            <div className="welcome-strip__actions">
+              {preferredActivity && (
+                <Link to={`/play?activity=${preferredActivity.slug}`} className="btn btn--primary">
+                  Continue with {preferredActivity.name} <ArrowRight />
+                </Link>
+              )}
+              <Link to="/my-bookings" className="btn btn--ghost">
+                My bookings <ArrowUpRight />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="live">
         <div className="wrap live__grid">
