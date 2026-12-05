@@ -6,14 +6,18 @@ import { money } from "../lib/format";
 
 export default function PaymentPage() {
   const paypalRef = useRef(null);
+  const paypalCreateOrderErrorRef = useRef("");
   const location = useLocation();
   const navigate = useNavigate();
   const routeBooking = location.state?.bookingData;
   const bookingId = routeBooking?._id || new URLSearchParams(location.search).get("bookingId");
+  const paypalClientId = process.env.REACT_APP_PAYPAL_CLIENT_ID?.trim();
   const [booking, setBooking] = useState(routeBooking || null);
   const [loadingBooking, setLoadingBooking] = useState(!routeBooking && Boolean(bookingId));
   const [bookingError, setBookingError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [paypalReady, setPaypalReady] = useState(false);
+  const [paypalRetry, setPaypalRetry] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -82,10 +86,67 @@ export default function PaymentPage() {
   }, [bookingId, navigate, routeBooking]);
 
   useEffect(() => {
-    if (!booking?._id || !paypalRef.current) return undefined;
+    if (!booking?._id || (booking.status && booking.status !== "Pending")) return undefined;
+    if (window.paypal?.Buttons) {
+      setPaypalReady(true);
+      setError("");
+      return undefined;
+    }
+
+    setPaypalReady(false);
+    if (!paypalClientId) {
+      setError("Online payments are not configured. Contact support to complete your booking.");
+      return undefined;
+    }
+
+    let script = document.querySelector('script[data-gamio-paypal-sdk="true"]');
+    if (script?.dataset.loadFailed === "true") {
+      script.remove();
+      script = null;
+    }
+
+    if (!script) {
+      script = document.createElement("script");
+      script.dataset.gamioPaypalSdk = "true";
+      script.async = true;
+      const sdkUrl = new URL("https://www.paypal.com/sdk/js");
+      sdkUrl.searchParams.set("client-id", paypalClientId);
+      sdkUrl.searchParams.set("currency", "USD");
+      sdkUrl.searchParams.set("intent", "capture");
+      script.src = sdkUrl.toString();
+    }
+
+    const handleLoad = () => {
+      script.dataset.loaded = "true";
+      if (window.paypal?.Buttons) {
+        setPaypalReady(true);
+        setError("");
+      } else {
+        setError("PayPal checkout could not be initialized. Please try again.");
+      }
+    };
+    const handleError = () => {
+      script.dataset.loadFailed = "true";
+      setError("PayPal could not be loaded. Check your connection and try again.");
+    };
+
+    script.addEventListener("load", handleLoad);
+    script.addEventListener("error", handleError);
+    if (script.dataset.loaded === "true") handleLoad();
+    if (!script.isConnected) document.head.appendChild(script);
+
+    return () => {
+      script.removeEventListener("load", handleLoad);
+      script.removeEventListener("error", handleError);
+    };
+  }, [booking?._id, booking?.status, paypalClientId, paypalRetry]);
+
+  useEffect(() => {
+    if (!booking?._id || !paypalReady || !paypalRef.current) return undefined;
     if (booking.status && booking.status !== "Pending") return undefined;
-    if (!window.paypal) {
-      setError("PayPal checkout could not be loaded. Refresh and try again.");
+    if (!window.paypal?.Buttons) {
+      setPaypalReady(false);
+      setError("PayPal checkout could not be initialized. Please try again.");
       return undefined;
     }
 
@@ -95,9 +156,19 @@ export default function PaymentPage() {
       style: { layout: "vertical", color: "gold", shape: "rect", label: "pay" },
       createOrder: async () => {
         setError("");
-        const { data } = await API.post("/payments/create-order", { bookingId: booking._id });
-        if (!data.success || !data.id) throw new Error(data.message || "Could not start PayPal checkout.");
-        return data.id;
+        paypalCreateOrderErrorRef.current = "";
+        try {
+          const { data } = await API.post("/payments/create-order", { bookingId: booking._id });
+          if (!data.success || !data.id) {
+            throw new Error(data.message || "Could not start PayPal checkout.");
+          }
+          return data.id;
+        } catch (requestError) {
+          paypalCreateOrderErrorRef.current = requestError.response?.data?.message
+            || requestError.message
+            || "Could not start PayPal checkout.";
+          throw requestError;
+        }
       },
       onApprove: async (paypalData) => {
         setLoading(true);
@@ -130,7 +201,12 @@ export default function PaymentPage() {
       },
       onError: (paypalError) => {
         console.error("PayPal checkout error:", paypalError);
-        setError("PayPal checkout failed. Please try again.");
+        setError(
+          paypalCreateOrderErrorRef.current
+          || paypalError.response?.data?.message
+          || "PayPal checkout failed. Please try again."
+        );
+        paypalCreateOrderErrorRef.current = "";
         setLoading(false);
       },
       onCancel: () => setError("Payment was cancelled. Your slot is temporarily reserved for 30 minutes."),
@@ -145,7 +221,7 @@ export default function PaymentPage() {
       if (buttons.close) buttons.close();
       container.innerHTML = "";
     };
-  }, [booking, navigate]);
+  }, [booking, navigate, paypalReady]);
 
   if (loadingBooking) return <PageLoader label="Loading your booking" />;
 
@@ -198,6 +274,15 @@ export default function PaymentPage() {
               <p className="muted" style={{ margin: "10px 0 20px" }}>Payment is verified by the Gamio server before the booking is confirmed.</p>
               {error && <div className="notice notice--bad" role="alert">{error}</div>}
               {loading && <p className="muted" role="status">Confirming payment...</p>}
+              {!paypalReady && !error && <p className="muted" role="status">Loading secure checkout...</p>}
+              {error && paypalClientId && !paypalReady && (
+                <button className="btn btn--ghost" type="button" onClick={() => {
+                  setError("");
+                  setPaypalRetry((attempt) => attempt + 1);
+                }}>
+                  Try loading PayPal again
+                </button>
+              )}
               <div ref={paypalRef} />
             </>
           )}

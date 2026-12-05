@@ -1,172 +1,102 @@
----
+# Gamio
 
-# 🎮 Gamio — MERN Stack Venue Booking Platform
+**Repository owner: Ritik Kalal**
 
-Gamio is a **full-stack MERN application** designed to automate the process of booking sports venues and game zones.
-It provides a seamless experience for users to browse venues, book available slots, make secure payments, and receive digital tickets, while giving admins powerful tools to manage venues and bookings efficiently.
+Gamio is a sports venue discovery and booking platform. Players can browse venues,
+check available time slots, reserve a session, and pay online. Venue administrators
+can manage venues, availability, bookings, and imported listings.
 
----
+- **Live site:** [gamio-app.vercel.app](https://gamio-app.vercel.app)
+- **Production API:** [gamio-backend-js6q.onrender.com](https://gamio-backend-js6q.onrender.com)
+- **API health:** [gamio-backend-js6q.onrender.com/health](https://gamio-backend-js6q.onrender.com/health)
 
-## 🚀 Project Overview
+## Features
 
-Traditional venue booking is often manual and time-consuming. Gamio solves this problem by providing an **end-to-end online booking system** with real-time availability, payment integration, and automated ticket generation.
+### Player experience
 
-The project is built using the **MERN stack (MongoDB, Express, React, Node.js)** and follows the **MVC architecture** on the backend for clean and maintainable code.
+- Browse sports, venues, and venue details.
+- Check availability by date and choose a time slot.
+- Reserve a slot and complete payment through PayPal.
+- Recover pending checkout and review bookings.
+- Receive an emailed ticket after the server verifies payment.
 
----
+### Administration
 
-## 🧩 Key Features
+- Manage venues, slots, pricing, and bookings.
+- Review users, payments, and feedback.
+- Import venue data from CSV and spreadsheet files.
 
-### 👤 User Features
+## Architecture
 
-* Browse available venues and game zones
-* View venue details and available time slots
-* Book venues by selecting date, time, and price
-* Secure online payment using **PayPal**
-* Automatic **PDF ticket generation** after successful booking
-* Clean, responsive UI optimized for mobile users
+The React application communicates with the Express API. The API stores users,
+venues, slots, and bookings in MongoDB. PayPal order creation and capture are
+verified on the server; email and ticket generation also run on the backend.
 
-### 🛠 Admin Features
+## Technology
 
-* Add, update, and delete venues
-* Manage time slots and pricing
-* Bulk upload game/venue records using **CSV/XLSX files**
-* View and manage all bookings
-* User-friendly admin dashboard
+- **Frontend:** React, React Router, Axios, and custom responsive CSS.
+- **Backend:** Node.js, Express, and Mongoose.
+- **Services:** MongoDB Atlas, PayPal, and SMTP email.
+- **Hosting:** Vercel for the frontend and Render for the API.
 
----
+The backend is maintained in the
+[gamio-backend repository](https://github.com/ritikkalal07/gamio-backend).
 
-## 🏗 Architecture (MVC Pattern)
+## Run locally
 
-Gamio’s backend strictly follows the **MVC (Model–View–Controller)** pattern:
-
-### **Model**
-
-* Defined using **Mongoose schemas**
-* Handles database structure for Users, Venues, and Bookings
-
-### **View**
-
-* Implemented using **React**
-* Displays UI, forms, venue listings, and booking pages
-
-### **Controller**
-
-* Handles business logic
-* Processes requests, communicates with models, and sends responses
-
-This separation ensures scalability, maintainability, and cleaner code.
-
----
-
-## 🛠 Tech Stack
-
-### Frontend
-
-* React.js
-* React Router
-* Axios
-* CSS / Tailwind / Custom UI
-* SweetAlert2 for notifications
-
-### Backend
-
-* Node.js
-* Express.js
-* MongoDB
-* Mongoose
-* Multer (file uploads)
-* CSV-Parser / XLSX (bulk uploads)
-* PayPal SDK
-* PDF generation libraries
-
-### Deployment
-
-* Frontend deployment on **Vercel**
-* API deployment on **Render**
-* MongoDB Atlas for the production database
-
----
-
-## 🔄 Application Flow
-
-1. User visits the Gamio website
-2. React frontend fetches venue data using Axios
-3. User selects a venue and time slot
-4. Booking details are sent to Express backend
-5. Backend validates and stores booking in MongoDB
-6. PayPal payment is initiated and verified
-7. Payment is marked “Paid” and the booking is confirmed
-8. Backend generates a **PDF ticket**
-9. Backend emails the user a PDF ticket
-
----
-
-
-## Local setup
-
-Use Node.js 18 for the backend. Keep real credentials in ignored `.env` files or hosting
-provider environment settings; never commit them.
+Use Node.js 18 for the backend. Keep real credentials in ignored `.env` files or
+hosting-provider settings; never commit them.
 
 ### Frontend
 
 1. Copy `.env.example` to `.env`.
-2. Set `REACT_APP_API_URL` to the backend URL (locally, `http://localhost:5000`).
-3. Set `REACT_APP_PAYPAL_CLIENT_ID` to a PayPal Sandbox client ID for local testing.
+2. Set `REACT_APP_API_URL` to the backend origin, such as `http://localhost:5000`.
+3. Set `REACT_APP_PAYPAL_CLIENT_ID` to a PayPal Sandbox client ID.
 4. Run `npm ci`, then `npm start`.
 
 ### Backend
 
 1. In the backend repository, copy `.env.example` to `.env`.
-2. Set MongoDB Atlas/local MongoDB, a unique `JWT_SECRET`, SMTP settings, and PayPal
-   Sandbox server credentials (`PAYPAL_CLIENT_ID` and `PAYPAL_SECRET`).
+2. Configure MongoDB, a unique `JWT_SECRET`, SMTP, and PayPal Sandbox credentials.
 3. Run `npm ci`, then `npm start`.
+4. Check `http://localhost:5000/health`.
+
+Run frontend tests with `CI=true npm test -- --watchAll=false --runInBand`.
+Run backend tests with `npm test`.
 
 ## Deployment
 
-1. Deploy the backend repository on Render using its `render.yaml` blueprint. Add the
-   required environment values in Render; set `FRONTEND_URL` to the Vercel site origin.
-2. Deploy this frontend repository on Vercel. Set `REACT_APP_API_URL` to the Render
-   service URL and `REACT_APP_PAYPAL_CLIENT_ID` to the matching PayPal client ID.
-3. For live payments, configure the PayPal live client ID and secret on Vercel/Render
-   and set backend `PAYPAL_API_BASE_URL` to `https://api-m.paypal.com`. Redeploy both
+1. Deploy the backend to Render using its `render.yaml` blueprint. Configure the
+   required environment variables and set `FRONTEND_URL` to
+   `https://gamio-app.vercel.app`.
+2. Deploy the frontend to Vercel. Set `REACT_APP_API_URL` to the Render service
+   origin `https://gamio-backend-js6q.onrender.com` and
+   `REACT_APP_PAYPAL_CLIENT_ID` to the matching PayPal client ID.
+3. For live payments, configure the matching live client ID and secret, and set
+   backend `PAYPAL_API_BASE_URL` to `https://api-m.paypal.com`. Redeploy both
    services after changing environment values.
-4. Verify `/health`, user login, venue availability, sandbox booking/payment, and ticket
-   email before switching to live payment credentials.
+4. Before enabling live payments, verify health, authentication, venue availability,
+   a Sandbox booking and payment, and ticket email delivery.
 
-Vercel and Render deploy from connected Git branches. Changes remain local until they
-are committed and pushed; no deployment or push is performed by this integration work.
+The frontend PayPal client ID and backend PayPal client ID/secret must all belong to
+the same Sandbox or Live app. Never put `PAYPAL_SECRET` in Vercel or frontend code.
 
-The Arena-inspired interface includes adapted MIT-licensed components; see
-[`LICENSE-Arena`](./LICENSE-Arena) for the required attribution and license terms.
+## Security and administration
 
----
+- Do not commit `.env` files, API secrets, or database credentials.
+- Public registration does not grant administrator access. Grant admin privileges
+  only through a trusted database administration tool.
+- Use Sandbox credentials for local testing and validate payment behavior before
+  accepting live transactions.
 
-## 🔮 Future Enhancements
+## License and attribution
 
-* Live slot availability refresh
-* Admin audit logs
-* Cloud storage for venue images
+The Arena-inspired interface includes adapted MIT-licensed components. See
+[`LICENSE-Arena`](./LICENSE-Arena) for the applicable license and attribution terms.
 
----
+## Maintainer
 
-## 👨‍💻 Team Members
+**Ritik Kalal** — Gamio platform development and maintenance.
 
-* **Ritik Kalal** – MERN Stack Developer
-  *(Backend, Frontend, Payment Integration, PDF Generation, Overall Architecture)*
-
-* **Aryan Gayani** – **Backend Developer**
-  *(API Development, Database Management, Controllers & Routes)*
-
-* **Pradip patil** – **Frontend Developer**
-  *(UI Design, React Components, Responsiveness, User Experience)*
-
----
-
-## 📌 Maintained By
-
-This project is collaboratively developed and maintained by the **Gamio Team**, focusing on building a scalable and real-world MERN stack booking solution.
-
----
-
-
+Deployments use the repositories' configured Git branches. Changes are published
+only after they are committed and pushed.
