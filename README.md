@@ -1,102 +1,134 @@
-# Gamio
+# Gamio — Sports Venue Booking Platform
 
-**Repository owner: Ritik Kalal**
+Gamio is a web platform for discovering sports venues, checking time-slot availability, booking sessions, and paying online. Administrators can manage venue listings, schedules, and bookings.
 
-Gamio is a sports venue discovery and booking platform. Players can browse venues,
-check available time slots, reserve a session, and pay online. Venue administrators
-can manage venues, availability, bookings, and imported listings.
-
-- **Live site:** [gamio-app.vercel.app](https://gamio-app.vercel.app)
-- **Production API:** [gamio-backend-js6q.onrender.com](https://gamio-backend-js6q.onrender.com)
-- **API health:** [gamio-backend-js6q.onrender.com/health](https://gamio-backend-js6q.onrender.com/health)
+- **Live application:** https://gamio-app.vercel.app
+- **Backend API:** https://gamio-backend-js6q.onrender.com
+- **API health:** https://gamio-backend-js6q.onrender.com/health
+- **Backend repository:** https://github.com/ritikkalal07/gamio-backend
 
 ## Features
 
-### Player experience
+### Players
 
-- Browse sports, venues, and venue details.
-- Check availability by date and choose a time slot.
-- Reserve a slot and complete payment through PayPal.
-- Recover pending checkout and review bookings.
-- Receive an emailed ticket after the server verifies payment.
+- Browse sports and venue listings
+- View venue details and availability by date
+- Reserve a time slot and continue to checkout
+- Resume pending checkout and review bookings
+- Receive a ticket after the backend verifies payment
 
-### Administration
+### Administrators
 
-- Manage venues, slots, pricing, and bookings.
-- Review users, payments, and feedback.
-- Import venue data from CSV and spreadsheet files.
+- Create, update, and remove venue listings
+- Create and manage availability slots and pricing
+- Review users, bookings, payments, and contact messages
+- Import venue data from CSV and Excel files
 
 ## Architecture
 
-The React application communicates with the Express API. The API stores users,
-venues, slots, and bookings in MongoDB. PayPal order creation and capture are
-verified on the server; email and ticket generation also run on the backend.
+The React application communicates with the Gamio Express API. The API stores users, venues, slots, and bookings in MongoDB. The backend verifies PayPal orders and captures before confirming a booking; ticket generation and email delivery are also handled by the backend.
+
+```text
+Player or administrator
+        |
+        v
+React frontend hosted on Vercel
+        |
+        v
+Express API hosted on Render
+        |
+        +---- MongoDB
+        +---- PayPal
+        +---- SMTP email and ticket delivery
+```
 
 ## Technology
 
-- **Frontend:** React, React Router, Axios, and custom responsive CSS.
-- **Backend:** Node.js, Express, and Mongoose.
-- **Services:** MongoDB Atlas, PayPal, and SMTP email.
-- **Hosting:** Vercel for the frontend and Render for the API.
-
-The backend is maintained in the
-[gamio-backend repository](https://github.com/ritikkalal07/gamio-backend).
+- **Frontend:** React, React Router, Axios, responsive CSS
+- **Backend:** Node.js, Express, Mongoose
+- **Database:** MongoDB
+- **Payments:** PayPal
+- **Hosting:** Vercel frontend and Render backend
 
 ## Run locally
 
-Use Node.js 18 for the backend. Keep real credentials in ignored `.env` files or
-hosting-provider settings; never commit them.
+Use Node.js 18 for the backend. Keep credentials in local `.env` files or hosting-provider settings; never commit them.
 
 ### Frontend
 
 1. Copy `.env.example` to `.env`.
 2. Set `REACT_APP_API_URL` to the backend origin, such as `http://localhost:5000`.
 3. Set `REACT_APP_PAYPAL_CLIENT_ID` to a PayPal Sandbox client ID.
-4. Run `npm ci`, then `npm start`.
+4. Install dependencies and start the frontend:
+
+   ```bash
+   npm ci
+   npm start
+   ```
 
 ### Backend
 
 1. In the backend repository, copy `.env.example` to `.env`.
-2. Configure MongoDB, a unique `JWT_SECRET`, SMTP, and PayPal Sandbox credentials.
-3. Run `npm ci`, then `npm start`.
+2. Configure MongoDB, `JWT_SECRET`, SMTP, and PayPal Sandbox credentials.
+3. Install dependencies and start the API:
+
+   ```bash
+   npm ci
+   npm start
+   ```
+
 4. Check `http://localhost:5000/health`.
 
-Run frontend tests with `CI=true npm test -- --watchAll=false --runInBand`.
-Run backend tests with `npm test`.
+## Tests and production build
+
+Run the frontend tests:
+
+```bash
+CI=true npm test -- --watchAll=false --runInBand
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+Run backend tests from the backend repository:
+
+```bash
+npm test
+```
 
 ## Deployment
 
-1. Deploy the backend to Render using its `render.yaml` blueprint. Configure the
-   required environment variables and set `FRONTEND_URL` to
-   `https://gamio-app.vercel.app`.
-2. Deploy the frontend to Vercel. Set `REACT_APP_API_URL` to the Render service
-   origin `https://gamio-backend-js6q.onrender.com` and
-   `REACT_APP_PAYPAL_CLIENT_ID` to the matching PayPal client ID.
-3. For live payments, configure the matching live client ID and secret, and set
-   backend `PAYPAL_API_BASE_URL` to `https://api-m.paypal.com`. Redeploy both
-   services after changing environment values.
-4. Before enabling live payments, verify health, authentication, venue availability,
-   a Sandbox booking and payment, and ticket email delivery.
+### Backend on Render
 
-The frontend PayPal client ID and backend PayPal client ID/secret must all belong to
-the same Sandbox or Live app. Never put `PAYPAL_SECRET` in Vercel or frontend code.
+Deploy the backend repository using its `render.yaml` Blueprint. Configure MongoDB, JWT, SMTP, and PayPal environment variables in Render. Set `FRONTEND_URL` to:
 
-## Security and administration
+```text
+https://gamio-app.vercel.app
+```
+
+### Frontend on Vercel
+
+Set these environment variables in Vercel:
+
+| Variable | Value |
+| --- | --- |
+| `REACT_APP_API_URL` | `https://gamio-backend-js6q.onrender.com` |
+| `REACT_APP_PAYPAL_CLIENT_ID` | Client ID for the matching PayPal app |
+
+Redeploy after changing environment variables. The PayPal client ID and backend PayPal credentials must belong to the same Sandbox or Live application. Never put `PAYPAL_SECRET` in Vercel or frontend code.
+
+Test a complete Sandbox booking and payment before enabling live transactions.
+
+## Security
 
 - Do not commit `.env` files, API secrets, or database credentials.
-- Public registration does not grant administrator access. Grant admin privileges
-  only through a trusted database administration tool.
-- Use Sandbox credentials for local testing and validate payment behavior before
-  accepting live transactions.
+- Rotate any credential that may have been exposed; removing a file does not erase it from Git history.
+- Use Sandbox credentials for local testing.
+- Public registration does not grant administrator access.
 
 ## License and attribution
 
-The Arena-inspired interface includes adapted MIT-licensed components. See
-[`LICENSE-Arena`](./LICENSE-Arena) for the applicable license and attribution terms.
-
-## Maintainer
-
-**Ritik Kalal** — Gamio platform development and maintenance.
-
-Deployments use the repositories' configured Git branches. Changes are published
-only after they are committed and pushed.
+The Arena-inspired interface contains adapted MIT-licensed components. See [`LICENSE-Arena`](./LICENSE-Arena) for the applicable license and attribution terms.
