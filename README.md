@@ -1,4 +1,4 @@
-# Gamio — Sports Venue Booking Platform
+# Gamio - Sports Venue Booking Platform
 
 Gamio is a web platform for discovering sports venues, checking time-slot availability, booking sessions, and paying online. Administrators can manage venue listings, schedules, and bookings.
 
